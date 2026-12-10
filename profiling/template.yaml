@@ -1,0 +1,26 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: UG-05 profiling benchmark functions (Member C)
+
+Globals:
+  Function:
+    Runtime: java17
+    Timeout: 60
+    MemorySize: 1024
+    Architectures:
+      - x86_64
+
+Resources:
+  ProfilingCpuPiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: cpu-pi
+      CodeUri: .
+      Handler: profiling.CpuPiHandler::handleRequest
+      # Learner Lab does not allow creating IAM roles, so we use the existing LabRole
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+
+Outputs:
+  CpuPiFunctionName:
+    Description: Name of the cpu-pi benchmark function
+    Value: !Ref ProfilingCpuPiFunction
