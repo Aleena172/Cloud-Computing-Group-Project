@@ -20,6 +20,14 @@ Resources:
       # Learner Lab does not allow creating IAM roles, so we use the existing LabRole
       Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
 
+  ProfilingCpuFibonacciFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: cpu-fibonacci
+      CodeUri: .
+      Handler: profiling.CpuFibonacciHandler::handleRequest
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+
 Outputs:
   CpuPiFunctionName:
     Description: Name of the cpu-pi benchmark function
