@@ -36,6 +36,14 @@ Resources:
       Handler: profiling.CpuKeygenHandler::handleRequest
       Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
 
+  ProfilingIoDiskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: io-disk
+      CodeUri: .
+      Handler: profiling.IoDiskHandler::handleRequest
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+
 Outputs:
   CpuPiFunctionName:
     Description: Name of the cpu-pi benchmark function
