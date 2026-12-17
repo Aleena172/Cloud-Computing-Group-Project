@@ -28,6 +28,14 @@ Resources:
       Handler: profiling.CpuFibonacciHandler::handleRequest
       Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
 
+  ProfilingCpuKeygenFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: cpu-keygen
+      CodeUri: .
+      Handler: profiling.CpuKeygenHandler::handleRequest
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+
 Outputs:
   CpuPiFunctionName:
     Description: Name of the cpu-pi benchmark function
