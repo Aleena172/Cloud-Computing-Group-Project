@@ -44,7 +44,36 @@ Resources:
       Handler: profiling.IoDiskHandler::handleRequest
       Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
 
+  ProfilingBucket:
+    Type: AWS::S3::Bucket
+
+  ProfilingS3UploadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: net-s3-upload
+      CodeUri: .
+      Handler: profiling.NetS3UploadHandler::handleRequest
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref ProfilingBucket
+
+  ProfilingS3DownloadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: net-s3-download
+      CodeUri: .
+      Handler: profiling.NetS3DownloadHandler::handleRequest
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref ProfilingBucket
+
 Outputs:
   CpuPiFunctionName:
     Description: Name of the cpu-pi benchmark function
     Value: !Ref ProfilingCpuPiFunction
+
+  ProfilingBucketName:
+    Description: S3 bucket used by the network benchmarks
+    Value: !Ref ProfilingBucket
