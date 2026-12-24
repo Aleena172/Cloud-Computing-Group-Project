@@ -1,0 +1,11 @@
+{
+  "functionName": "cpu-fibonacci",
+  "memoryMB": 192,
+  "scenario": "frequent",
+  "warmInvocations": 100,
+  "avgWarmDurationMs": 1101.55,
+  "coldInvocations": 5,
+  "avgColdDurationMs": 1383.8,
+  "avgInitDurationMs": 456.08,
+  "coldStartRate": 0.05
+}

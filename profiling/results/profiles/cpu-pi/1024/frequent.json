@@ -1,0 +1,11 @@
+{
+  "functionName": "cpu-pi",
+  "memoryMB": 1024,
+  "scenario": "frequent",
+  "warmInvocations": 100,
+  "avgWarmDurationMs": 193.56,
+  "coldInvocations": 5,
+  "avgColdDurationMs": 251.38,
+  "avgInitDurationMs": 425.11,
+  "coldStartRate": 0.05
+}

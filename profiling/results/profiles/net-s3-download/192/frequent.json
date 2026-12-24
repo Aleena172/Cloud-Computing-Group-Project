@@ -1,0 +1,11 @@
+{
+  "functionName": "net-s3-download",
+  "memoryMB": 192,
+  "scenario": "frequent",
+  "warmInvocations": 100,
+  "avgWarmDurationMs": 5807.31,
+  "coldInvocations": 5,
+  "avgColdDurationMs": 26765.23,
+  "avgInitDurationMs": 466.1,
+  "coldStartRate": 0.05
+}

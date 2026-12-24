@@ -1,0 +1,11 @@
+{
+  "functionName": "net-s3-upload",
+  "memoryMB": 512,
+  "scenario": "frequent",
+  "warmInvocations": 100,
+  "avgWarmDurationMs": 2120.03,
+  "coldInvocations": 5,
+  "avgColdDurationMs": 8716.8,
+  "avgInitDurationMs": 466.76,
+  "coldStartRate": 0.05
+}

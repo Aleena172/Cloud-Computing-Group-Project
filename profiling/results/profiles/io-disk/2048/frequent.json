@@ -1,0 +1,11 @@
+{
+  "functionName": "io-disk",
+  "memoryMB": 2048,
+  "scenario": "frequent",
+  "warmInvocations": 100,
+  "avgWarmDurationMs": 77.7,
+  "coldInvocations": 5,
+  "avgColdDurationMs": 149.78,
+  "avgInitDurationMs": 421.28,
+  "coldStartRate": 0.05
+}
