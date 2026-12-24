@@ -69,6 +69,131 @@ Resources:
         Variables:
           BUCKET_NAME: !Ref ProfilingBucket
 
+  ProfileCollectorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: profile-collector
+      CodeUri: .
+      Handler: profiling.ProfileCollectorHandler::handleRequest
+      MemorySize: 512
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref ProfilingBucket
+  ProfilingStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: profiling-workflow
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Definition:
+        Comment: Profiles a benchmark function at different memory sizes
+        StartAt: SetUp
+        States:
+          SetUp:
+            Type: Pass
+            Parameters:
+              functionName.$: $.functionName
+              memorySizes.$: $.memorySizes
+              rounds.$: States.ArrayRange(1, 5, 1)
+              startTime.$: $$.Execution.StartTime
+            Next: Rounds
+
+          Rounds:
+            Type: Map
+            ItemsPath: $.rounds
+            MaxConcurrency: 1
+            ItemSelector:
+              functionName.$: $.functionName
+              memorySizes.$: $.memorySizes
+            ItemProcessor:
+              ProcessorConfig:
+                Mode: INLINE
+              StartAt: EachMemorySize
+              States:
+                EachMemorySize:
+                  Type: Map
+                  ItemsPath: $.memorySizes
+                  MaxConcurrency: 1
+                  ItemSelector:
+                    functionName.$: $.functionName
+                    memoryMB.$: $$.Map.Item.Value
+                  ItemProcessor:
+                    ProcessorConfig:
+                      Mode: INLINE
+                    StartAt: SetMemory
+                    States:
+                      SetMemory:
+                        Type: Task
+                        Resource: arn:aws:states:::aws-sdk:lambda:updateFunctionConfiguration
+                        Parameters:
+                          FunctionName.$: $.functionName
+                          MemorySize.$: $.memoryMB
+                        ResultPath: null
+                        Next: WaitForUpdate
+                      WaitForUpdate:
+                        Type: Wait
+                        Seconds: 10
+                        Next: MakeCallList
+                      MakeCallList:
+                        Type: Pass
+                        Parameters:
+                          functionName.$: $.functionName
+                          calls.$: States.ArrayRange(1, 21, 1)
+                        Next: CallFunction
+                      CallFunction:
+                        Type: Map
+                        ItemsPath: $.calls
+                        MaxConcurrency: 1
+                        ItemSelector:
+                          functionName.$: $.functionName
+                        ItemProcessor:
+                          ProcessorConfig:
+                            Mode: INLINE
+                          StartAt: Invoke
+                          States:
+                            Invoke:
+                              Type: Task
+                              Resource: arn:aws:states:::lambda:invoke
+                              Parameters:
+                                FunctionName.$: $.functionName
+                                Payload: {}
+                              ResultPath: null
+                              End: true
+                        ResultPath: null
+                        End: true
+                  ResultPath: null
+                  End: true
+            ResultPath: null
+            Next: WaitForLogs
+
+          WaitForLogs:
+            Type: Wait
+            Seconds: 60
+            Next: CollectProfiles
+
+          CollectProfiles:
+            Type: Map
+            ItemsPath: $.memorySizes
+            ItemSelector:
+              functionName.$: $.functionName
+              memoryMB.$: $$.Map.Item.Value
+              startTime.$: $.startTime
+              scenario: frequent
+            ItemProcessor:
+              ProcessorConfig:
+                Mode: INLINE
+              StartAt: RunCollector
+              States:
+                RunCollector:
+                  Type: Task
+                  Resource: arn:aws:states:::lambda:invoke
+                  Parameters:
+                    FunctionName: profile-collector
+                    Payload.$: $
+                  OutputPath: $.Payload
+                  End: true
+            End: true
+
 Outputs:
   CpuPiFunctionName:
     Description: Name of the cpu-pi benchmark function
